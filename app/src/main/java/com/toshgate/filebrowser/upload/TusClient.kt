@@ -155,7 +155,7 @@ class TusClient(
             }
             // Recomeçar: o ficheiro parcial é nosso, por isso podemos substituí-lo.
             if (!post(job.remotePath, job.size, override = true)) {
-                throw ConflictException("Não foi possível reiniciar o upload de \"${RemotePath.name(job.remotePath)}\".")
+                throw ConflictException("无法恢复\"${RemotePath.name(job.remotePath)}\"的上传。")
             }
             return 0L
         }
@@ -165,7 +165,7 @@ class TusClient(
             // nesse caso o servidor tem um upload em curso com o mesmo tamanho.
             val remote = head(job.remotePath)
             if (remote == null || remote.length != job.size) {
-                throw ConflictException("Já existe \"${RemotePath.name(job.remotePath)}\" nesta pasta.")
+                throw ConflictException("此文件夹中已存在\"${RemotePath.name(job.remotePath)}\"。")
             }
             state.created = true
             listener.onCreated()
@@ -264,21 +264,21 @@ class TusClient(
                     }
                 }
             } catch (e: SecurityException) {
-                throw FatalApiException("Perdeu-se o acesso ao ficheiro local.")
+                throw FatalApiException("无法访问本地文件。")
             }
         }
         val input = try {
             resolver.openInputStream(uri)
         } catch (e: SecurityException) {
             null
-        } ?: throw FatalApiException("Não foi possível abrir o ficheiro local.")
+        } ?: throw FatalApiException("无法打开本地文件。")
         var remaining = offset
         while (remaining > 0) {
             val skipped = input.skip(remaining)
             if (skipped <= 0) {
                 if (input.read() == -1) {
                     input.close()
-                    throw FatalApiException("O ficheiro local é mais pequeno do que o esperado.")
+                    throw FatalApiException("本地文件比预期的小。")
                 }
                 remaining--
             } else {
@@ -292,7 +292,7 @@ class TusClient(
         var read = 0
         while (read < length) {
             val n = input.read(buffer, read, length - read)
-            if (n == -1) throw FatalApiException("O ficheiro local mudou durante o upload.")
+            if (n == -1) throw FatalApiException("本地文件在上传过程中发生了变化。")
             read += n
         }
     }

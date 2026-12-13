@@ -147,27 +147,27 @@ fun FilesScreen(vm: AppViewModel) {
                 TopAppBar(
                     title = {
                         Text(
-                            if (vm.path == "/") "Ficheiros" else vm.path.substringAfterLast('/'),
+                            if (vm.path == "/") "文件" else vm.path.substringAfterLast('/'),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     },
                     navigationIcon = {
                         if (vm.path != "/") {
-                            IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") }
+                            IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回") }
                         }
                     },
                     actions = {
                         if (uploads.isNotEmpty() || downloads.isNotEmpty()) {
                             IconButton(onClick = openTransfers) {
                                 BadgedBox(badge = { if (activeTransfers > 0) Badge { Text("$activeTransfers") } }) {
-                                    Icon(Icons.Default.SwapVert, "Transferências")
+                                    Icon(Icons.Default.SwapVert, "传输")
                                 }
                             }
                         }
                         Box {
                             IconButton(onClick = { sortMenu = true }) {
-                                Icon(Icons.AutoMirrored.Filled.Sort, "Ordenar")
+                                Icon(Icons.AutoMirrored.Filled.Sort, "排序")
                             }
                             SortMenu(
                                 expanded = sortMenu,
@@ -178,7 +178,7 @@ fun FilesScreen(vm: AppViewModel) {
                             )
                         }
                         Box {
-                            IconButton(onClick = { accountMenu = true }) { Icon(Icons.Default.MoreVert, "Mais opções") }
+                            IconButton(onClick = { accountMenu = true }) { Icon(Icons.Default.MoreVert, "更多选项") }
                             DropdownMenu(expanded = accountMenu, onDismissRequest = { accountMenu = false }) {
                                 // Com que conta e em que servidor se está ligado.
                                 vm.accountLabel?.let { label ->
@@ -191,16 +191,16 @@ fun FilesScreen(vm: AppViewModel) {
                                     HorizontalDivider()
                                 }
                                 DropdownMenuItem(
-                                    text = { Text("Acerca") },
+                                    text = { Text("关于") },
                                     leadingIcon = { Icon(Icons.Default.Info, null) },
                                     onClick = { accountMenu = false; overlay = Overlay.About },
                                 )
                                 DropdownMenuItem(
                                     text = {
                                         Column {
-                                            Text("Terminar sessão")
+                                            Text("退出登录")
                                             Text(
-                                                "Esquece a palavra-passe guardada",
+                                                "清除已保存的密码",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -228,7 +228,7 @@ fun FilesScreen(vm: AppViewModel) {
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                text = { Text("Novo") },
+                text = { Text("新建") },
                 icon = { Icon(Icons.Default.Add, null) },
                 expanded = fabExpanded,
                 onClick = { overlay = Overlay.NewItem },
@@ -260,20 +260,20 @@ fun FilesScreen(vm: AppViewModel) {
                     error != null -> item(key = "error") {
                         MessageState(
                             icon = Icons.Default.CloudOff,
-                            title = "Não foi possível abrir esta pasta",
+                            title = "无法打开此文件夹",
                             body = error,
                             container = MaterialTheme.colorScheme.errorContainer,
                             content = MaterialTheme.colorScheme.onErrorContainer,
-                            actionLabel = "Tentar de novo",
+                            actionLabel = "重试",
                             onAction = { vm.load() },
                         )
                     }
                     vm.items.isEmpty() -> item(key = "empty") {
                         MessageState(
                             icon = Icons.Default.FolderOpen,
-                            title = "Esta pasta está vazia",
-                            body = "Carrega ficheiros do telemóvel ou cria uma pasta nova.",
-                            actionLabel = "Adicionar",
+                            title = "此文件夹为空",
+                            body = "从手机上传文件，或新建一个文件夹。",
+                            actionLabel = "添加",
                             onAction = { overlay = Overlay.NewItem },
                         )
                     }
@@ -347,7 +347,7 @@ fun FilesScreen(vm: AppViewModel) {
                     open = { id ->
                         val record = vm.downloads.value.firstOrNull { it.id == id }
                         if (record != null && !openLocalFile(context, record)) {
-                            vm.showMessage("Nenhuma app instalada abre \"${record.name}\".")
+                            vm.showMessage("没有应用能打开\"${record.name}\"。")
                         }
                     },
                 )
@@ -355,16 +355,16 @@ fun FilesScreen(vm: AppViewModel) {
             onDismiss = { overlay = null },
         )
         Overlay.NewFolder -> NameDialog(
-            title = "Nova pasta",
+            title = "新建文件夹",
             initial = "",
-            confirmLabel = "Criar",
+            confirmLabel = "创建",
             onDismiss = { overlay = null },
             onConfirm = { vm.createFolder(it); overlay = null },
         )
         is Overlay.Rename -> NameDialog(
-            title = "Mudar o nome",
+            title = "重命名",
             initial = o.item.name,
-            confirmLabel = "Mudar",
+            confirmLabel = "重命名",
             onDismiss = { overlay = null },
             onConfirm = { vm.rename(o.item, it); overlay = null },
         )
@@ -402,7 +402,7 @@ private fun FileRow(
             { Text(details, maxLines = 1) }
         } else null,
         trailingContent = {
-            IconButton(onClick = onMore) { Icon(Icons.Default.MoreVert, "Opções de ${item.name}") }
+            IconButton(onClick = onMore) { Icon(Icons.Default.MoreVert, "${item.name} 的选项") }
         },
     )
 }
@@ -427,7 +427,7 @@ private fun SortMenu(
                     {
                         Icon(
                             if (ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
-                            if (ascending) "Crescente" else "Decrescente",
+                            if (ascending) "升序" else "降序",
                         )
                     }
                 } else null,

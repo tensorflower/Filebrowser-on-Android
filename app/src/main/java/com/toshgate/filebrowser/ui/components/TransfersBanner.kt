@@ -36,9 +36,9 @@ fun TransfersBanner(
     if (active.isEmpty()) return
 
     val title = when {
-        activeDown.isEmpty() -> if (activeUp.size == 1) "A enviar 1 ficheiro" else "A enviar ${activeUp.size} ficheiros"
-        activeUp.isEmpty() -> if (activeDown.size == 1) "A descarregar 1 ficheiro" else "A descarregar ${activeDown.size} ficheiros"
-        else -> "${active.size} transferências em curso"
+        activeDown.isEmpty() -> if (activeUp.size == 1) "正在上传 1 个文件" else "正在上传 ${activeUp.size} 个文件"
+        activeUp.isEmpty() -> if (activeDown.size == 1) "正在下载 1 个文件" else "正在下载 ${activeDown.size} 个文件"
+        else -> "${active.size} 个传输进行中"
     }
     val icon = when {
         activeDown.isEmpty() -> Icons.Default.CloudUpload
@@ -66,7 +66,7 @@ fun TransfersBanner(
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (fraction != null) "${formatSize(done)} de ${formatSize(total)}" else formatSize(done),
+                    if (fraction != null) "${formatSize(done)} / ${formatSize(total)}" else formatSize(done),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (fraction != null) {
@@ -75,7 +75,7 @@ fun TransfersBanner(
                     LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
                 }
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Ver transferências")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "查看传输")
         }
     }
 }

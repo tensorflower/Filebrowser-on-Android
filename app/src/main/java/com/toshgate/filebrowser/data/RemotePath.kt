@@ -36,9 +36,9 @@ object RemotePath {
     fun nameError(raw: String): String? {
         val name = raw.trim()
         return when {
-            name.isEmpty() -> "O nome não pode estar vazio."
-            name == "." || name == ".." -> "Nome inválido."
-            name.any { it == '/' || it == '\\' || it == '\u0000' } -> "O nome não pode conter / ou \\."
+            name.isEmpty() -> "名称不能为空。"
+            name == "." || name == ".." -> "名称无效。"
+            name.any { it == '/' || it == '\\' || it == '\u0000' } -> "名称不能包含 / 或 \\。"
             name.length > 255 -> "Nome demasiado longo."
             else -> null
         }

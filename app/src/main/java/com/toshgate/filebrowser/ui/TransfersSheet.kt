@@ -87,13 +87,13 @@ fun TransfersSheet(
             Tab(
                 selected = tab == TAB_UPLOADS,
                 onClick = { tab = TAB_UPLOADS },
-                text = { Text(tabLabel("Uploads", uploads)) },
+                text = { Text(tabLabel("上传", uploads)) },
                 icon = { Icon(Icons.Default.CloudUpload, null) },
             )
             Tab(
                 selected = tab == TAB_DOWNLOADS,
                 onClick = { tab = TAB_DOWNLOADS },
-                text = { Text(tabLabel("Downloads", downloads)) },
+                text = { Text(tabLabel("下载", downloads)) },
                 icon = { Icon(Icons.Default.CloudDownload, null) },
             )
         }
@@ -102,12 +102,12 @@ fun TransfersSheet(
             horizontalArrangement = Arrangement.End,
         ) {
             TextButton(onClick = actions.clearFinished, enabled = items.any { it.isFinished }) {
-                Text("Limpar concluídos")
+                Text("清除已完成")
             }
         }
         if (items.isEmpty()) {
             Text(
-                if (tab == TAB_UPLOADS) "Sem uploads." else "Sem downloads.",
+                if (tab == TAB_UPLOADS) "暂无上传。" else "暂无下载。",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(24.dp),
             )
@@ -149,7 +149,7 @@ private fun group(records: List<Transfer<*>>): List<Entry> {
             val list = batches[batchId]
             if (list == null) {
                 batches[batchId] = mutableListOf(record)
-                entries += Entry.Batch(batchId, record.batchName ?: "Pasta", emptyList())
+                entries += Entry.Batch(batchId, record.batchName ?: "文件夹", emptyList())
             } else {
                 list += record
             }
@@ -200,17 +200,17 @@ private fun BatchRow(batch: Entry.Batch, isOpen: Boolean, actions: TransferActio
         supportingContent = {
             Column {
                 Text(
-                    "${batch.done} de ${batch.total} ficheiros, " +
-                        "${formatSize(batch.bytesDone)} de ${formatSize(batch.bytesTotal)}",
+                    "${batch.done}/${batch.total} 个文件，" +
+                        "${formatSize(batch.bytesDone)} / ${formatSize(batch.bytesTotal)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (batch.paused > 0 && batch.active == 0) {
-                    Text("Em pausa", style = MaterialTheme.typography.bodySmall)
+                    Text("已暂停", style = MaterialTheme.typography.bodySmall)
                 }
                 if (batch.failed > 0) {
                     Text(
-                        "${batch.failed} falharam" + if (batch.conflicts > 0) " (${batch.conflicts} já existiam)" else "",
+                        "${batch.failed} 个失败" + if (batch.conflicts > 0) "（${batch.conflicts} 个与现有文件冲突）" else "",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -224,7 +224,7 @@ private fun BatchRow(batch: Entry.Batch, isOpen: Boolean, actions: TransferActio
                 val overrideBatch = actions.overrideBatch
                 if (batch.conflicts > 0 && overrideBatch != null) {
                     TextButton(onClick = { overrideBatch(batch.id) }) {
-                        Text("Substituir ${batch.conflicts} existente(s)")
+                        Text("替换 ${batch.conflicts} 个现有文件")
                     }
                 }
             }
@@ -241,12 +241,12 @@ private fun BatchRow(batch: Entry.Batch, isOpen: Boolean, actions: TransferActio
             Row(verticalAlignment = Alignment.CenterVertically) {
                 when {
                     batch.active > 0 ->
-                        IconButton(onClick = { actions.pauseBatch(batch.id) }) { Icon(Icons.Default.Pause, "Pausar pasta") }
+                        IconButton(onClick = { actions.pauseBatch(batch.id) }) { Icon(Icons.Default.Pause, "暂停文件夹") }
                     batch.paused > 0 || batch.failed > batch.conflicts ->
-                        IconButton(onClick = { actions.resumeBatch(batch.id) }) { Icon(Icons.Default.PlayArrow, "Retomar pasta") }
+                        IconButton(onClick = { actions.resumeBatch(batch.id) }) { Icon(Icons.Default.PlayArrow, "继续文件夹") }
                 }
                 if (!batch.isFinished) {
-                    IconButton(onClick = { actions.cancelBatch(batch.id) }) { Icon(Icons.Default.Close, "Cancelar pasta") }
+                    IconButton(onClick = { actions.cancelBatch(batch.id) }) { Icon(Icons.Default.Close, "取消文件夹") }
                 }
                 Icon(if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
             }
@@ -284,7 +284,7 @@ private fun TransferRow(record: Transfer<*>, actions: TransferActions, indent: B
                 }
                 val override = actions.override
                 if (record.status == TransferStatus.FAILED && record.conflict && override != null) {
-                    TextButton(onClick = { override(record.id) }) { Text("Substituir o existente") }
+                    TextButton(onClick = { override(record.id) }) { Text("替换现有文件") }
                 }
             }
         },
@@ -310,15 +310,15 @@ private fun TransferRow(record: Transfer<*>, actions: TransferActions, indent: B
             Row {
                 when (record.status) {
                     TransferStatus.QUEUED, TransferStatus.RUNNING ->
-                        IconButton(onClick = { actions.pause(record.id) }) { Icon(Icons.Default.Pause, "Pausar") }
+                        IconButton(onClick = { actions.pause(record.id) }) { Icon(Icons.Default.Pause, "暂停") }
                     TransferStatus.PAUSED ->
-                        IconButton(onClick = { actions.resume(record.id) }) { Icon(Icons.Default.PlayArrow, "Retomar") }
+                        IconButton(onClick = { actions.resume(record.id) }) { Icon(Icons.Default.PlayArrow, "继续") }
                     TransferStatus.FAILED ->
-                        IconButton(onClick = { actions.resume(record.id) }) { Icon(Icons.Default.Replay, "Tentar de novo") }
+                        IconButton(onClick = { actions.resume(record.id) }) { Icon(Icons.Default.Replay, "重试") }
                     else -> Unit
                 }
                 if (record.status != TransferStatus.DONE) {
-                    IconButton(onClick = { actions.cancel(record.id) }) { Icon(Icons.Default.Close, "Cancelar") }
+                    IconButton(onClick = { actions.cancel(record.id) }) { Icon(Icons.Default.Close, "取消") }
                 }
             }
         },
@@ -327,19 +327,19 @@ private fun TransferRow(record: Transfer<*>, actions: TransferActions, indent: B
 
 private fun statusText(r: Transfer<*>, showDestination: Boolean, canOpen: Boolean): String {
     val percent = (r.fraction * 100).toInt()
-    val bytes = if (r.size >= 0) "${formatSize(r.transferred)} de ${formatSize(r.size)}" else formatSize(r.transferred)
+    val bytes = if (r.size >= 0) "${formatSize(r.transferred)} / ${formatSize(r.size)}" else formatSize(r.transferred)
     val progress = if (r.size >= 0) "$bytes ($percent%)" else bytes
     return when (r.status) {
-        TransferStatus.QUEUED -> r.error ?: if (r.transferred > 0) "Em fila, $progress" else "Em fila"
+        TransferStatus.QUEUED -> r.error ?: if (r.transferred > 0) "排队中，$progress" else "排队中"
         TransferStatus.RUNNING -> progress
-        TransferStatus.PAUSED -> "Em pausa, $progress"
+        TransferStatus.PAUSED -> "已暂停，$progress"
         TransferStatus.DONE -> buildString {
             append(formatSize(r.size.coerceAtLeast(r.transferred)))
             val destination = r.destination
-            if (showDestination && destination != null) append(" em $destination")
-            if (canOpen) append(". Toca para abrir.")
+            if (showDestination && destination != null) append("，保存于 $destination")
+            if (canOpen) append("。点按打开。")
         }
-        TransferStatus.FAILED -> r.error ?: "Falhou."
-        TransferStatus.CANCELLED -> "Cancelado."
+        TransferStatus.FAILED -> r.error ?: "失败。"
+        TransferStatus.CANCELLED -> "已取消。"
     }
 }

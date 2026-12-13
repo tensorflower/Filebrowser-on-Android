@@ -134,11 +134,11 @@ class DownloadClient(
                                 output.resetToStart()
                                 0L
                             }
-                            202 -> throw FatalApiException("Não tens permissão para descarregar neste servidor.")
+                            202 -> throw FatalApiException("没有在此服务器上下载的权限。")
                             416 -> {
                                 // O ficheiro no servidor ficou mais pequeno do que o que já temos.
                                 state.restartFromZero = true
-                                throw IOException("O ficheiro mudou no servidor; a recomeçar.")
+                                throw IOException("文件在服务器上已变更，正在重新下载。")
                             }
                             else -> throw httpError(response.code)
                         }
@@ -154,7 +154,7 @@ class DownloadClient(
 
                         val received = copy(body.byteStream(), output.stream, start, listener)
                         if (total >= 0 && received != total) {
-                            throw IOException("Transferência incompleta ($received de $total bytes).")
+                            throw IOException("下载不完整（$received / $total 字节）。")
                         }
                         output.sync()
                     }
@@ -205,7 +205,7 @@ class DownloadClient(
         /** O servidor enviou o ficheiro inteiro: apagar o que já tínhamos. */
         fun resetToStart() {
             if (offset == 0L) return
-            val ch = channel ?: throw IOException("Não é possível recomeçar a escrita no destino.")
+            val ch = channel ?: throw IOException("无法继续写入目标位置。")
             ch.truncate(0)
             ch.position(0)
             offset = 0
@@ -243,7 +243,7 @@ class DownloadClient(
             }
         }
         val stream = openTruncating(uri, "wt") ?: openTruncating(uri, "w")
-            ?: throw FatalApiException("Não foi possível escrever no destino.")
+            ?: throw FatalApiException("无法写入目标位置。")
         return LocalOutput(stream, 0L)
     }
 

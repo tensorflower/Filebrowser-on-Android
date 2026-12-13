@@ -57,7 +57,7 @@ fun NameDialog(
         confirmButton = {
             TextButton(enabled = canConfirm, onClick = { onConfirm(value.text.trim()) }) { Text(confirmLabel) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
     )
 }
 
@@ -65,18 +65,18 @@ fun NameDialog(
 fun ConfirmDeleteDialog(name: String, isDir: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Apagar ${if (isDir) "pasta" else "ficheiro"}?") },
+        title = { Text("删除${if (isDir) "文件夹" else "文件"}？") },
         text = {
             Text(
-                if (isDir) "\"$name\" e todo o seu conteúdo serão apagados."
-                else "\"$name\" será apagado."
+                if (isDir) "删除\"$name\"及其全部内容。"
+                else "将删除\"$name\"。"
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Apagar", color = MaterialTheme.colorScheme.error)
+                Text("删除", color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
     )
 }

@@ -138,24 +138,24 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             // O TusClient já tentou algumas vezes: provavelmente não há rede.
             val attempts = record.attempts + 1
             if (attempts >= MAX_ATTEMPTS) {
-                fail(store, id, e.message ?: "Falha de rede.")
+                fail(store, id, e.message ?: "网络错误。")
             } else {
                 networkDown = true
                 store.update(id, flush = true) {
                     it.copy(
                         status = TransferStatus.QUEUED,
                         attempts = attempts,
-                        error = "Ligação interrompida — a tentar de novo…",
+                        error = "连接中断，正在重试…",
                     )
                 }
             }
         } catch (e: Exception) {
-            fail(store, id, e.message ?: "Erro inesperado.")
+            fail(store, id, e.message ?: "发生未知错误。")
         }
     }
 
     private fun fail(store: UploadStore, id: String, message: String?) {
-        store.update(id, flush = true) { it.copy(status = TransferStatus.FAILED, error = message ?: "Falhou.") }
+        store.update(id, flush = true) { it.copy(status = TransferStatus.FAILED, error = message ?: "失败。") }
     }
 
     // --- Notificação ---
@@ -178,14 +178,14 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val percent = if (total > 0) ((sent * 100) / total).toInt() else 0
 
         val title = when (running.size) {
-            0 -> "A preparar uploads…"
+            0 -> "正在准备上传…"
             1 -> running.first().name
-            else -> "A carregar ${running.size} ficheiros"
+            else -> "正在上传 ${running.size} 个文件"
         }
         val queued = active.size - running.size
         val text = buildString {
-            append("${formatSize(sent)} de ${formatSize(total)} · $percent%")
-            if (queued > 0) append(" · $queued em fila")
+            append("${formatSize(sent)} / ${formatSize(total)} · $percent%")
+            if (queued > 0) append(" · $queued 个排队中")
         }
 
         val openApp = PendingIntent.getActivity(

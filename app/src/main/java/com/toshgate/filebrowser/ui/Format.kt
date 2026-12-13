@@ -31,8 +31,8 @@ fun formatModified(iso: String?): String? {
     val locale = Locale.getDefault()
     val time = date.format(DateTimeFormatter.ofPattern("HH:mm", locale))
     return when (date.toLocalDate()) {
-        now.toLocalDate() -> "Hoje, $time"
-        now.toLocalDate().minusDays(1) -> "Ontem, $time"
+        now.toLocalDate() -> "今天 $time"
+        now.toLocalDate().minusDays(1) -> "昨天 $time"
         else -> date.format(
             DateTimeFormatter.ofPattern(if (date.year == now.year) "d MMM" else "d MMM yyyy", locale)
         )

@@ -56,14 +56,14 @@ fun ItemActionsSheet(
         )
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         if (item.isDir) {
-            SheetAction(Icons.Default.FolderOpen, "Abrir", onOpen)
+            SheetAction(Icons.Default.FolderOpen, "打开", onOpen)
         }
-        SheetAction(Icons.Default.FileDownload, if (item.isDir) "Descarregar pasta" else "Descarregar", onDownload)
+        SheetAction(Icons.Default.FileDownload, if (item.isDir) "下载文件夹" else "下载", onDownload)
         if (item.isDir) {
-            SheetAction(Icons.Default.FolderZip, "Descarregar como ZIP", onDownloadZip)
+            SheetAction(Icons.Default.FolderZip, "下载为 ZIP", onDownloadZip)
         }
-        SheetAction(Icons.Default.Edit, "Mudar o nome", onRename)
-        SheetAction(Icons.Default.Delete, "Apagar", onDelete, tint = MaterialTheme.colorScheme.error)
+        SheetAction(Icons.Default.Edit, "重命名", onRename)
+        SheetAction(Icons.Default.Delete, "删除", onDelete, tint = MaterialTheme.colorScheme.error)
         Spacer(Modifier.height(16.dp))
     }
 }
@@ -79,22 +79,22 @@ fun NewItemSheet(
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Text(
-            "Adicionar a esta pasta",
+            "添加到此文件夹",
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
         val c = MaterialTheme.colorScheme
         NewItemOption(
             Icons.Default.UploadFile, c.primaryContainer, c.onPrimaryContainer,
-            "Carregar ficheiros", "Escolhe um ou mais ficheiros do telemóvel.", onUploadFiles,
+            "上传文件", "从手机中选择一个或多个文件。", onUploadFiles,
         )
         NewItemOption(
             Icons.Default.DriveFolderUpload, c.secondaryContainer, c.onSecondaryContainer,
-            "Carregar pasta", "Envia uma pasta com todas as subpastas.", onUploadFolder,
+            "上传文件夹", "上传包含所有子文件夹的文件夹。", onUploadFolder,
         )
         NewItemOption(
             Icons.Default.CreateNewFolder, c.tertiaryContainer, c.onTertiaryContainer,
-            "Nova pasta", "Cria uma pasta vazia aqui.", onNewFolder,
+            "新建文件夹", "在此处新建一个空文件夹。", onNewFolder,
         )
         Spacer(Modifier.height(16.dp))
     }
@@ -130,6 +130,6 @@ private fun NewItemOption(
 
 fun itemDetails(item: Resource): String {
     val modified = formatModified(item.modified)
-    val kind = if (item.isDir) "Pasta" else formatSize(item.size)
-    return if (modified != null) "$kind, alterado ${modified.replaceFirstChar { it.lowercase() }}" else kind
+    val kind = if (item.isDir) "文件夹" else formatSize(item.size)
+    return if (modified != null) "$kind，修改于 $modified" else kind
 }

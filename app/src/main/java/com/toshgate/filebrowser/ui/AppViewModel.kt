@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-enum class SortBy(val label: String) { NAME("Nome"), SIZE("Tamanho"), MODIFIED("Data de alteração") }
+enum class SortBy(val label: String) { NAME("名称"), SIZE("大小"), MODIFIED("修改日期") }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val graph = AppGraph.get(app)
@@ -50,7 +50,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         get() {
             val host = repo.serverUrl.toHttpUrlOrNull()?.host ?: return null
             val user = repo.savedUsername
-            return if (user.isNotBlank()) "$user em $host" else host
+            return if (user.isNotBlank()) "$user @ $host" else host
         }
 
     var sortBy by mutableStateOf(runCatching { SortBy.valueOf(graph.session.sortBy) }.getOrDefault(SortBy.NAME))
@@ -104,7 +104,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: "Falha no login."
+                error = e.message ?: "登录失败。"
             } finally {
                 loading = false
             }
@@ -127,7 +127,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: SessionExpiredException) {
                 sessionLost(e)
             } catch (e: Exception) {
-                error = e.message ?: "Não foi possível carregar a pasta."
+                error = e.message ?: "无法加载文件夹。"
             } finally {
                 if (loadJob === coroutineContext[Job]) loading = false
             }
@@ -169,12 +169,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (path != "/") load(RemotePath.parent(path))
     }
 
-    fun delete(item: Resource) = mutate("\"${item.name}\" apagado.") { repo.delete(item.path) }
+    fun delete(item: Resource) = mutate("已删除\"${item.name}\"。") { repo.delete(item.path) }
 
-    fun createFolder(name: String) = mutate("Pasta criada.") { repo.createFolder(path, name) }
+    fun createFolder(name: String) = mutate("文件夹已创建。") { repo.createFolder(path, name) }
 
     fun rename(item: Resource, newName: String) =
-        mutate("Nome alterado para \"${newName.trim()}\".") { repo.rename(item.path, newName) }
+        mutate("已重命名为\"${newName.trim()}\"。") { repo.rename(item.path, newName) }
 
     private fun mutate(success: String, block: suspend () -> Unit) {
         viewModelScope.launch {
@@ -188,7 +188,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: SessionExpiredException) {
                 sessionLost(e)
             } catch (e: Exception) {
-                _messages.emit(e.message ?: "A operação falhou.")
+                _messages.emit(e.message ?: "操作失败。")
             }
         }
     }
@@ -200,10 +200,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val result = uploadManager.enqueueFiles(uris, target)
             val msg = buildString {
-                if (result.queued > 0) append("${result.queued} ficheiro(s) em fila.")
+                if (result.queued > 0) append("${result.queued} 个文件已加入队列。")
                 if (result.skipped.isNotEmpty()) {
                     if (isNotEmpty()) append(' ')
-                    append("${result.skipped.size} ignorado(s): tamanho desconhecido.")
+                    append("跳过 ${result.skipped.size} 个：大小未知。")
                 }
             }
             if (msg.isNotEmpty()) _messages.emit(msg)
@@ -213,16 +213,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun uploadFolder(treeUri: Uri) {
         val target = path
         viewModelScope.launch {
-            _messages.emit("A ler a pasta…")
+            _messages.emit("正在读取文件夹…")
             try {
                 repo.renewIfNeeded()
                 val r = uploadManager.enqueueFolder(treeUri, target)
                 val msg = buildString {
-                    append("\"${r.folderName}\": ")
-                    if (r.queued > 0) append("${r.queued} ficheiro(s), ${formatSize(r.totalBytes)} em fila.")
-                    else append("sem ficheiros para enviar.")
-                    if (r.skipped > 0) append(" ${r.skipped} ignorado(s).")
-                    if (r.emptyDirsFailed > 0) append(" ${r.emptyDirsFailed} pasta(s) vazia(s) não criada(s).")
+                    append("\"${r.folderName}\"：")
+                    if (r.queued > 0) append("${r.queued} 个文件（${formatSize(r.totalBytes)}）已加入队列。")
+                    else append("没有需要上传的文件。")
+                    if (r.skipped > 0) append(" 跳过 ${r.skipped} 个。")
+                    if (r.emptyDirsFailed > 0) append(" ${r.emptyDirsFailed} 个空文件夹未能创建。")
                 }
                 _messages.emit(msg)
                 // Pastas vazias já existem no servidor; a pasta nova aparece logo na listagem.
@@ -232,7 +232,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: SessionExpiredException) {
                 sessionLost(e)
             } catch (e: Exception) {
-                _messages.emit(e.message ?: "Não foi possível ler a pasta.")
+                _messages.emit(e.message ?: "无法读取文件夹。")
             }
         }
     }
@@ -257,25 +257,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun downloadFile(item: Resource, target: Uri) {
         downloadManager.enqueueFile(item, target)
-        _messages.tryEmit("A descarregar \"${item.name}\"…")
+        _messages.tryEmit("正在下载\"${item.name}\"…")
     }
 
     fun downloadArchive(folder: Resource, target: Uri) {
         downloadManager.enqueueArchive(folder, target)
-        _messages.tryEmit("A descarregar \"${folder.name}\" como ZIP…")
+        _messages.tryEmit("正在将\"${folder.name}\"打包为 ZIP 下载…")
     }
 
     fun downloadFolder(folder: Resource, treeUri: Uri) {
         viewModelScope.launch {
-            _messages.emit("A preparar \"${folder.name}\"…")
+            _messages.emit("正在准备\"${folder.name}\"…")
             try {
                 repo.renewIfNeeded()
                 val r = downloadManager.enqueueFolder(folder, treeUri)
                 val msg = buildString {
-                    append("\"${r.folderName}\": ")
-                    if (r.queued > 0) append("${r.queued} ficheiro(s), ${formatSize(r.totalBytes)} em fila.")
-                    else append("pasta criada, sem ficheiros para descarregar.")
-                    if (r.skipped > 0) append(" ${r.skipped} ligação(ões) simbólica(s) ignorada(s).")
+                    append("\"${r.folderName}\"：")
+                    if (r.queued > 0) append("${r.queued} 个文件（${formatSize(r.totalBytes)}）已加入队列。")
+                    else append("文件夹已创建，没有需要下载的文件。")
+                    if (r.skipped > 0) append(" 跳过 ${r.skipped} 个符号链接。")
                 }
                 _messages.emit(msg)
             } catch (e: CancellationException) {
@@ -283,7 +283,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: SessionExpiredException) {
                 sessionLost(e)
             } catch (e: Exception) {
-                _messages.emit(e.message ?: "Não foi possível preparar o download.")
+                _messages.emit(e.message ?: "无法准备下载。")
             }
         }
     }
@@ -318,7 +318,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun sessionLost(e: SessionExpiredException) {
         repo.dropToken()
         if (repo.isLoggedIn) {
-            error = "Não foi possível voltar a entrar no servidor. Puxa a lista para tentar de novo."
+            error = "无法重新连接服务器。下拉列表重试。"
         } else {
             leaveSession(reason = e.message)
         }

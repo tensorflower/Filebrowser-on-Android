@@ -18,18 +18,18 @@ import java.net.URLEncoder
 /** Erros que não vale a pena repetir (permissões, conflitos, sessão expirada…). */
 open class FatalApiException(message: String) : IOException(message)
 open class SessionExpiredException(
-    message: String = "A sessão expirou. Inicia sessão novamente.",
+    message: String = "会话已过期，请重新登录。",
 ) : FatalApiException(message)
-class ConflictException(message: String = "Já existe um item com esse nome.") : FatalApiException(message)
-class NotFoundException : FatalApiException("O item já não existe no servidor.")
+class ConflictException(message: String = "已存在同名项目。") : FatalApiException(message)
+class NotFoundException : FatalApiException("该项目已不存在于服务器上。")
 
 /** Converte um código HTTP numa excepção. 5xx é tratado como transitório (IOException simples). */
 fun httpError(code: Int): IOException = when (code) {
     401 -> SessionExpiredException()
-    403 -> FatalApiException("Sem permissão para esta operação.")
+    403 -> FatalApiException("没有权限执行此操作。")
     404 -> NotFoundException()
     409 -> ConflictException()
-    413 -> FatalApiException("O servidor recusou o ficheiro por ser demasiado grande.")
+    413 -> FatalApiException("文件过大，服务器已拒绝。")
     in 500..599 -> IOException("Erro no servidor ($code).")
     else -> FatalApiException("Pedido rejeitado pelo servidor ($code).")
 }
@@ -116,11 +116,11 @@ class FileBrowserRepository(
      */
     suspend fun login(baseUrl: String, username: String, password: String, remember: Boolean) {
         val normalized = baseUrl.trim().trimEnd('/')
-        val parsed = normalized.toHttpUrlOrNull() ?: throw FatalApiException("URL do servidor inválido.")
+        val parsed = normalized.toHttpUrlOrNull() ?: throw FatalApiException("服务器地址无效。")
         // O Android bloqueia tráfego sem cifra (targetSdk 28+); sem isto o erro seria técnico.
         // Também protege a palavra-passe, que num http:// viajaria em claro.
         if (!parsed.isHttps) {
-            throw FatalApiException("Só são suportados servidores com https://. Usa o endereço seguro do servidor.")
+            throw FatalApiException("仅支持 https:// 服务器，请使用服务器的安全地址。")
         }
         session.baseUrl = normalized
         val token = try {
@@ -130,7 +130,7 @@ class FileBrowserRepository(
                 FatalApiException("Utilizador ou palavra-passe incorrectos.")
             } else httpError(e.code())
         }
-        if (!token.looksLikeJwt()) throw FatalApiException("O servidor não devolveu um token válido.")
+        if (!token.looksLikeJwt()) throw FatalApiException("服务器未返回有效令牌。")
         session.saveToken(token)
         if (remember) credentials.save(username, password) else credentials.saveUsernameOnly(username)
     }
@@ -145,11 +145,11 @@ class FileBrowserRepository(
                 // A palavra-passe mudou no servidor: esquecê-la e pedir login.
                 credentials.forgetPassword()
                 session.clearToken()
-                throw SessionExpiredException("A palavra-passe guardada já não é válida. Inicia sessão novamente.")
+                throw SessionExpiredException("已保存的密码不再有效，请重新登录。")
             }
             throw httpError(e.code())
         }
-        if (!token.looksLikeJwt()) throw FatalApiException("O servidor não devolveu um token válido.")
+        if (!token.looksLikeJwt()) throw FatalApiException("服务器未返回有效令牌。")
         session.saveToken(token)
     }
 

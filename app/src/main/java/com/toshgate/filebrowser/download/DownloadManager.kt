@@ -227,7 +227,7 @@ class DownloadManager(
         DocumentsContract.createDocument(resolver, parent, Document.MIME_TYPE_DIR, name)
     } catch (e: Exception) {
         null
-    } ?: throw FatalApiException("Não foi possível criar a pasta \"$name\" no destino.")
+    } ?: throw FatalApiException("无法在目标位置创建文件夹\"$name\"。")
 
     private fun DownloadRecord.resumed() = when (status) {
         TransferStatus.PAUSED, TransferStatus.FAILED ->

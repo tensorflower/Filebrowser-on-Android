@@ -60,7 +60,7 @@ fun LoginScreen(vm: AppViewModel) {
             Text("File Browser", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(8.dp))
             Text(
-                "Inicia sessão no teu servidor para gerir os ficheiros.",
+                "登录你的服务器，管理文件。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -70,8 +70,8 @@ fun LoginScreen(vm: AppViewModel) {
             OutlinedTextField(
                 value = url,
                 onValueChange = { url = it },
-                label = { Text("Endereço do servidor") },
-                supportingText = { Text("Por exemplo https://ficheiros.exemplo.pt") },
+                label = { Text("服务器地址") },
+                supportingText = { Text("例如 https://files.example.com") },
                 leadingIcon = { Icon(Icons.Default.Dns, null) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
@@ -81,7 +81,7 @@ fun LoginScreen(vm: AppViewModel) {
             OutlinedTextField(
                 value = user,
                 onValueChange = { user = it },
-                label = { Text("Utilizador") },
+                label = { Text("用户名") },
                 leadingIcon = { Icon(Icons.Default.Person, null) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -91,13 +91,13 @@ fun LoginScreen(vm: AppViewModel) {
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Palavra-passe") },
+                label = { Text("密码") },
                 leadingIcon = { Icon(Icons.Default.Lock, null) },
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
                         Icon(
                             if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            if (showPassword) "Esconder palavra-passe" else "Mostrar palavra-passe",
+                            if (showPassword) "隐藏密码" else "显示密码",
                         )
                     }
                 },
@@ -118,9 +118,9 @@ fun LoginScreen(vm: AppViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Manter sessão iniciada", style = MaterialTheme.typography.bodyLarge)
+                    Text("保持登录", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        "A palavra-passe fica guardada, cifrada, só neste telemóvel.",
+                        "密码加密后仅保存在本机。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -161,7 +161,7 @@ fun LoginScreen(vm: AppViewModel) {
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                 } else {
-                    Text("Iniciar sessão")
+                    Text("登录")
                 }
             }
         }

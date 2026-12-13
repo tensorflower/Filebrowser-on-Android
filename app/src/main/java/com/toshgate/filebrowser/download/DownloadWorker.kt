@@ -137,19 +137,19 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         } catch (e: IOException) {
             val attempts = record.attempts + 1
             if (attempts >= MAX_ATTEMPTS) {
-                fail(store, id, e.message ?: "Falha de rede.")
+                fail(store, id, e.message ?: "网络错误。")
             } else {
                 networkDown = true
                 store.update(id, flush = true) {
                     it.copy(
                         status = TransferStatus.QUEUED,
                         attempts = attempts,
-                        error = "Ligação interrompida — a tentar de novo…",
+                        error = "连接中断，正在重试…",
                     )
                 }
             }
         } catch (e: Exception) {
-            fail(store, id, e.message ?: "Erro inesperado.")
+            fail(store, id, e.message ?: "发生未知错误。")
         }
     }
 
@@ -158,24 +158,24 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
      * para que a retoma escreva no mesmo ficheiro em vez de criar "nome (1)".
      */
     private fun targetFor(store: DownloadStore, id: String): Uri {
-        val current = store.get(id) ?: throw FatalApiException("Download removido.")
+        val current = store.get(id) ?: throw FatalApiException("下载任务已移除。")
         current.localUri?.let { return Uri.parse(it) }
-        val parent = current.localParentUri ?: throw FatalApiException("Destino desconhecido.")
+        val parent = current.localParentUri ?: throw FatalApiException("目标位置未知。")
         val created = try {
             DocumentsContract.createDocument(
                 applicationContext.contentResolver, Uri.parse(parent), mimeTypeFor(current.name), current.name
             )
         } catch (e: FileNotFoundException) {
-            throw FatalApiException("A pasta de destino já não existe.")
+            throw FatalApiException("目标文件夹已不存在。")
         } catch (e: SecurityException) {
-            throw FatalApiException("Perdeu-se o acesso à pasta de destino.")
-        } ?: throw FatalApiException("Não foi possível criar \"${current.name}\".")
+            throw FatalApiException("无法访问目标文件夹。")
+        } ?: throw FatalApiException("无法创建\"${current.name}\"。")
         store.update(id, flush = true) { it.copy(localUri = created.toString()) }
         return created
     }
 
     private fun fail(store: DownloadStore, id: String, message: String?) {
-        store.update(id, flush = true) { it.copy(status = TransferStatus.FAILED, error = message ?: "Falhou.") }
+        store.update(id, flush = true) { it.copy(status = TransferStatus.FAILED, error = message ?: "失败。") }
     }
 
     // --- Notificação ---
@@ -198,9 +198,9 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val percent = if (sizeKnown && total > 0) ((received * 100) / total).toInt() else 0
 
         val title = when (running.size) {
-            0 -> "A preparar downloads…"
+            0 -> "正在准备下载…"
             1 -> running.first().name
-            else -> "A descarregar ${running.size} ficheiros"
+            else -> "正在下载 ${running.size} 个文件"
         }
         val queued = active.size - running.size
         val text = buildString {
