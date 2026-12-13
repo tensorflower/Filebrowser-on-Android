@@ -1,0 +1,7 @@
+apk-out/app-debug.apk
+app-debug-artifact.zip
+app/src/main/AndroidManifest.xml
+app/src/main/java/com/toshgate/filebrowser/data/Repository.kt
+changed-files.txt
+push-via-api.js
+watch-build.js

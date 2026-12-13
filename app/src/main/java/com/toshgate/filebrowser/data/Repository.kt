@@ -117,17 +117,16 @@ class FileBrowserRepository(
     suspend fun login(baseUrl: String, username: String, password: String, remember: Boolean) {
         val normalized = baseUrl.trim().trimEnd('/')
         val parsed = normalized.toHttpUrlOrNull() ?: throw FatalApiException("服务器地址无效。")
-        // O Android bloqueia tráfego sem cifra (targetSdk 28+); sem isto o erro seria técnico.
-        // Também protege a palavra-passe, que num http:// viajaria em claro.
+        // 允许 http://（用户自担风险）：公网明文传输可能被窃听，建议服务器尽量使用 https。
         if (!parsed.isHttps) {
-            throw FatalApiException("仅支持 https:// 服务器，请使用服务器的安全地址。")
+            android.util.Log.w("Repository", "Using cleartext http:// connection: $normalized")
         }
         session.baseUrl = normalized
         val token = try {
             api().login(LoginRequest(username, password)).trim()
         } catch (e: HttpException) {
             throw if (e.code() == 403 || e.code() == 401) {
-                FatalApiException("Utilizador ou palavra-passe incorrectos.")
+                FatalApiException("用户名或密码错误。")
             } else httpError(e.code())
         }
         if (!token.looksLikeJwt()) throw FatalApiException("服务器未返回有效令牌。")
